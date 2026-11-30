@@ -20,6 +20,7 @@ wear-compose = "1.4.0"
 play-services-wearable = "20.0.1"
 camera = "1.4.1"
 guava = "33.3.1-android"
+zxing = "3.5.3"
 
 [libraries]
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
@@ -54,6 +55,7 @@ camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "cam
 camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camera" }
 camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 camera-video = { module = "androidx.camera:camera-video", version.ref = "camera" }
 
 [plugins]

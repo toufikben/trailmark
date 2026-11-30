@@ -638,6 +638,8 @@ fun SettingsScreen(lang: Lang, onLang: (Lang) -> Unit, onPaywall: () -> Unit) {
                     }
                 }
             }
+            Spacer(Modifier.height(20.dp))
+            ShareAppCard(lang)
         }
     }
 }

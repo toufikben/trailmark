@@ -12,8 +12,8 @@ android {
         applicationId = "dev.toufik.trailmark"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "1.1.0"
+        versionCode = 20
+        versionName = "1.2.0"
     }
 
     signingConfigs {
@@ -105,6 +105,7 @@ dependencies {
     implementation(libs.camera.view)
     implementation(libs.camera.video)
     implementation(libs.guava)
+    implementation(libs.zxing.core)
 runtimeOnly(libs.slf4j.nop)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

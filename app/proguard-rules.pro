@@ -25,6 +25,9 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 
+# ZXing QR encoder is called directly; keep it intact under R8.
+-keep class com.google.zxing.** { *; }
+
 # GraphHopper drags in its desktop XML stack (Jackson XML, XMLGraphics,
 # StAX, AWT). The Android build never calls it, but R8 still resolves the
 # references, so they are declared as optional.
