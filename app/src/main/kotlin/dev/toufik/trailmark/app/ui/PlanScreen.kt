@@ -76,6 +76,8 @@ import dev.toufik.trailmark.app.formatElevation
 import dev.toufik.trailmark.app.geocode.PlaceResult
 import dev.toufik.trailmark.app.geocode.PlaceSearch
 import dev.toufik.trailmark.app.maps.MapPacks
+import dev.toufik.trailmark.app.maps.mapStyleDark
+import dev.toufik.trailmark.app.maps.mapStyleOf
 import dev.toufik.trailmark.app.maps.SavedRoute
 import dev.toufik.trailmark.app.maps.SavedRoutes
 import dev.toufik.trailmark.app.maps.RouteTransfer
@@ -114,7 +116,7 @@ fun PlanScreen(
     val context = LocalContext.current
     val t = LocalTexts.current
     val prefs = remember { context.getSharedPreferences("trailmark", Context.MODE_PRIVATE) }
-    val darkMap = remember { prefs.getBoolean("map_dark", true) }
+    val darkMap = remember { mapStyleDark(mapStyleOf(prefs)) }
     var sport by remember { mutableStateOf(Sport.RUN) }
     var stops by remember { mutableStateOf<List<Pair<Double, Double>>>(emptyList()) }
     var drafting by remember { mutableStateOf(false) }
