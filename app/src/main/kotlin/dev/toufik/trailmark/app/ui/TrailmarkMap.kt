@@ -789,26 +789,50 @@ fun TrailmarkMap(
             // Effects must not touch the old style once a new one starts loading.
             style = null
             map.setStyle(builder) { s ->
-                if (online && richMap && s.getLayer("trailmark-road-casing") == null) {
-                    // OpenFreeMap casings cover motorways only. Rich mode adds a
-                    // thin dark edge under every street, below the hosted labels.
-                    val cased = LineLayer("trailmark-road-casing", "openmaptiles")
-                        .withProperties(
-                            lineColor(if (darkMap) "#090C0E" else "#D9D5CB"),
-                            lineWidth(
-                                Expression.interpolate(
-                                    Expression.linear(), Expression.zoom(),
-                                    Expression.stop(12f, 0.8f),
-                                    Expression.stop(16f, 4.5f),
-                                    Expression.stop(19f, 9f),
-                                ),
-                            ),
-                            lineOpacity(0.65f),
-                        )
-                    cased.withSourceLayer("transportation")
-                    cased.minZoom = 12f
-                    val firstLine = s.layers.firstOrNull { it is LineLayer }?.id
-                    if (firstLine != null) s.addLayerBelow(cased, firstLine) else s.addLayer(cased)
+                if (online && richMap && s.getLayer("trailmark-casing-minor") == null) {
+                    // OpenFreeMap only casings motorways and major roads. Rich
+                    // mode adds a darker edge under every class, sized from the
+                    // hosted line widths so it stays visible at each zoom.
+                    val casingColor = if (darkMap) "#080A0B" else "#CFCBC3"
+                    val casingOpacity = if (darkMap) 0.9f else 0.8f
+                    val anchor = s.layers.firstOrNull { it.id == "highway_path" }?.id
+                        ?: s.layers.firstOrNull { it is LineLayer }?.id
+                    fun casing(id: String, filter: String, width: String, minZoom: Float) {
+                        val layer = LineLayer("trailmark-casing-$id", "openmaptiles")
+                            .withProperties(
+                                lineColor(casingColor),
+                                lineWidth(Expression.raw(width)),
+                                lineOpacity(casingOpacity),
+                            )
+                        layer.withSourceLayer("transportation")
+                        layer.minZoom = minZoom
+                        layer.setFilter(Expression.raw(filter))
+                        if (anchor != null) s.addLayerBelow(layer, anchor) else s.addLayer(layer)
+                    }
+                    casing(
+                        "path",
+                        """["match",["get","class"],["path","footway","cycleway","pedestrian","steps"],true,false]""",
+                        """["+",["interpolate",["exponential",1.2],["zoom"],13,1,20,10],1.2]""",
+                        13f,
+                    )
+                    casing(
+                        "minor",
+                        """["match",["get","class"],["minor","service","track","residential","living_street"],true,false]""",
+                        """["+",["interpolate",["exponential",1.55],["zoom"],13,1.8,20,20],2.0]""",
+                        9f,
+                    )
+                    casing(
+                        "major",
+                        """["match",["get","class"],["primary","secondary","tertiary","trunk"],true,false]""",
+                        """["+",["interpolate",["exponential",1.3],["zoom"],10,2,20,20],2.4]""",
+                        10f,
+                    )
+                    casing(
+                        "motorway",
+                        """["match",["get","class"],["motorway"],true,false]""",
+                        """["+",["interpolate",["exponential",1.4],["zoom"],6,1.3,20,30],3.0]""",
+                        6f,
+                    )
                 }
                 if (online && s.getLayer("3d-buildings") == null) {
                     val b3d = FillExtrusionLayer("3d-buildings", "openmaptiles")
@@ -853,6 +877,8 @@ fun TrailmarkMap(
                         ),
                     )
                     names.minZoom = 11f
+                    // Hosted labels take over from zoom 15; ours only fills the gap.
+                    names.maxZoom = 15f
                     s.addLayer(names)
                 }
                 val poiFilter = Expression.raw(
