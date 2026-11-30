@@ -208,8 +208,9 @@ fun SettingsScreen(lang: Lang, onLang: (Lang) -> Unit, onPaywall: () -> Unit) {
             Spacer(Modifier.height(18.dp))
 
             SettingsCard {
-                SettingsRow(t.mapTheme) {
+                SettingsStack(t.mapTheme) {
                     Segmented(
+                        fill = true,
                         aLabel = t.themeDark,
                         aSelected = mapStyle == MAP_STYLE_DARK,
                         onA = {
@@ -715,6 +716,20 @@ private fun SettingsRow(label: String, control: @Composable () -> Unit) {
     }
 }
 
+/** Label above a full-width control — used when the control needs the whole row. */
+@Composable
+private fun SettingsStack(label: String, control: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+    ) {
+        Text(label, color = Palette.text, fontSize = 14.sp)
+        Spacer(Modifier.height(10.dp))
+        control()
+    }
+}
+
 /** Three-option segmented control: the active segment gets an accent-tinted pill. */
 @Composable
 private fun Segmented(
@@ -727,17 +742,20 @@ private fun Segmented(
     cLabel: String? = null,
     cSelected: Boolean = false,
     onC: () -> Unit = {},
+    fill: Boolean = false,
 ) {
     Row(
         modifier = Modifier
+            .then(if (fill) Modifier.fillMaxWidth() else Modifier)
             .clip(RoundedCornerShape(12.dp))
             .background(Palette.bg)
             .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SegmentedButton(aLabel, aSelected, onA, Modifier.weight(1f))
-        SegmentedButton(bLabel, bSelected, onB, Modifier.weight(1f))
-        if (cLabel != null) SegmentedButton(cLabel, cSelected, onC, Modifier.weight(1f))
+        val weight = if (fill) Modifier.weight(1f) else Modifier
+        SegmentedButton(aLabel, aSelected, onA, weight)
+        SegmentedButton(bLabel, bSelected, onB, weight)
+        if (cLabel != null) SegmentedButton(cLabel, cSelected, onC, weight)
     }
 }
 
