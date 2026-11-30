@@ -47,8 +47,13 @@ import dev.toufik.trailmark.app.LocalPremium
 import dev.toufik.trailmark.app.LocalTexts
 import dev.toufik.trailmark.app.Palette
 import dev.toufik.trailmark.app.maps.GlyphStore
+import dev.toufik.trailmark.app.maps.MAP_STYLE_DARK
+import dev.toufik.trailmark.app.maps.MAP_STYLE_RICH
 import dev.toufik.trailmark.app.maps.ONLINE_STYLE_URL
 import dev.toufik.trailmark.app.maps.ONLINE_STYLE_URL_LIGHT
+import dev.toufik.trailmark.app.maps.mapStyleDark
+import dev.toufik.trailmark.app.maps.mapStyleOf
+import dev.toufik.trailmark.app.maps.mapStyleRich
 import dev.toufik.trailmark.core.geo.ElevPoint
 import dev.toufik.trailmark.core.geo.RouteChunk
 import dev.toufik.trailmark.core.geo.douglasPeucker
@@ -154,22 +159,79 @@ private fun rememberOnline(): Boolean {
 private fun nameField(lang: String): String =
     """["coalesce",["get","name:$lang"],["get","name"]]"""
 
-/** A richer OpenMapTiles style with SDF labels localized to [lang], falling back to the local name. */
-internal fun vectorStyle(packPath: String, glyphsBase: String, dark: Boolean, lang: String): String {
+/** One decimal place, locale-independent — MapLibre reads the dot as a decimal separator. */
+private fun px(v: Double): String = "${(v * 10).roundToInt() / 10.0}"
+
+/** Zoom-driven line width. `extra` widens the casing layer around its road. */
+private fun roadWidth(base: Double, extra: Double = 0.0): String =
+    "[\"interpolate\",[\"linear\"],[\"zoom\"]," +
+        listOf(8 to 0.35, 10 to 0.7, 12 to 1.3, 14 to 2.4, 16 to 4.2, 18 to 7.5).joinToString(",") { (z, f) ->
+            "$z,${px(base * f + extra)}"
+        } + "]"
+
+/** Road classes, drawn small to large so the important roads sit on top. */
+private val ROAD_CLASSES: List<Pair<String, List<String>>> = listOf(
+    "path" to listOf("path", "footway", "cycleway", "pedestrian", "steps"),
+    "service" to listOf("service", "track"),
+    "minor" to listOf("minor", "residential", "living_street"),
+    "tertiary" to listOf("tertiary"),
+    "secondary" to listOf("secondary"),
+    "primary" to listOf("primary"),
+    "trunk" to listOf("trunk"),
+    "motorway" to listOf("motorway", "motorway_link", "trunk_link"),
+)
+private val ROAD_BASE = mapOf(
+    "path" to 1.0, "service" to 1.3, "minor" to 2.1, "tertiary" to 2.7,
+    "secondary" to 3.4, "primary" to 4.2, "trunk" to 4.8, "motorway" to 5.4,
+)
+
+/**
+ * A detailed OpenMapTiles style with SDF labels localized to [lang]. Every road
+ * class gets a darker casing underneath it — the same treatment hosted styles
+ * use to make roads read as crisp, separated ribbon instead of flat lines.
+ * [rich] brings street names in two zooms earlier and adds settlement labels.
+ */
+internal fun vectorStyle(
+    packPath: String,
+    glyphsBase: String,
+    dark: Boolean,
+    lang: String,
+    rich: Boolean = false,
+): String {
     val bg = if (dark) "#0E1113" else "#F5F6F4"
     val landcover = if (dark) "#141A16" else "#EDEFE9"
     val landuse = if (dark) "#161C17" else "#EEF0EA"
     val park = if (dark) "#16241A" else "#DCE7D6"
     val water = if (dark) "#12232E" else "#C8DCEC"
     val building = if (dark) "#1E2429" else "#E1E4E0"
+    val casing = if (dark) "#090C0E" else "#E4E0D6"
     val roadMinor = if (dark) "#333E48" else "#FFFFFF"
     val roadMajor = if (dark) "#4A5560" else "#FFE2A0"
+    val roadFast = if (dark) "#586572" else "#F5C86A"
     val rail = if (dark) "#2A3138" else "#D5D8D4"
     val boundary = if (dark) "#3A444E" else "#C6CAC5"
     val waterName = if (dark) "#8FA3B0" else "#5A7887"
     val label = if (dark) "#E8EEEA" else "#1F2429"
-    val labelDim = if (dark) "#9DA4A1" else "#5C636B"
     val halo = if (dark) "#0E1113" else "#FFFFFF"
+
+    val roads = buildString {
+        ROAD_CLASSES.forEach { (id, classes) ->
+            val base = ROAD_BASE.getValue(id)
+            val filter = classes.joinToString(",") { "\"$it\"" }
+            val match = "[\"match\",[\"get\",\"class\"],[$filter],true,false]"
+            val fill = when (id) {
+                "motorway", "trunk" -> roadFast
+                "primary", "secondary" -> roadMajor
+                else -> roadMinor
+            }
+            append("""{"id":"road-$id-casing","type":"line","source":"openmaptiles","source-layer":"transportation",""")
+            append(""""filter":$match,"paint":{"line-color":"$casing","line-width":${roadWidth(base, 2.2)},"line-opacity":0.9}},""")
+            append("""{"id":"road-$id","type":"line","source":"openmaptiles","source-layer":"transportation",""")
+            append(""""filter":$match,"paint":{"line-color":"$fill","line-width":${roadWidth(base)},"line-cap":"round","line-join":"round"}},""")
+        }
+    }
+    val placeClasses = if (rich) "\"city\",\"town\",\"village\",\"suburb\",\"neighbourhood\""
+        else "\"city\",\"town\""
     return """
     {"version":8,"name":"trailmark-omt",
      "glyphs":"file://$glyphsBase/{fontstack}/{range}.pbf",
@@ -191,33 +253,29 @@ internal fun vectorStyle(packPath: String, glyphsBase: String, dark: Boolean, la
          "fill-extrusion-height":["coalesce",["get","render_height"],8],
          "fill-extrusion-base":["coalesce",["get","render_min_height"],0],
          "fill-extrusion-opacity":0.85}},
-       {"id":"road-minor","type":"line","source":"openmaptiles","source-layer":"transportation",
-        "filter":["in","class","tertiary","minor","service","residential"],
-         "paint":{"line-color":"${roadMinor}","line-width":["interpolate",["linear"],["zoom"],12,0.6,14,2.4]}},
-       {"id":"road-major","type":"line","source":"openmaptiles","source-layer":"transportation",
-        "filter":["in","class","motorway","trunk","primary","secondary"],
-         "paint":{"line-color":"${roadMajor}","line-width":["interpolate",["linear"],["zoom"],8,1.2,14,5.0]}},
+       $roads
        {"id":"rail","type":"line","source":"openmaptiles","source-layer":"transportation",
         "filter":["==","class","rail"],
-         "paint":{"line-color":"${rail}","line-width":1.0}},
+        "paint":{"line-color":"${rail}","line-width":1.0}},
        {"id":"boundary","type":"line","source":"openmaptiles","source-layer":"boundary",
-         "paint":{"line-color":"${boundary}","line-width":1.0}},
-        {"id":"water-name","type":"symbol","source":"openmaptiles","source-layer":"water_name",
-         "layout":{"text-field":${nameField(lang)},
-           "text-font":["TrailmarkSans"],"text-size":12,"text-max-width":8},
-          "paint":{"text-color":"${waterName}","text-halo-color":"${halo}","text-halo-width":1.0}},
-        {"id":"place-name","type":"symbol","source":"openmaptiles","source-layer":"place",
-         "filter":["in","class","city","town"],
-         "layout":{"text-field":${nameField(lang)},
-           "text-font":["TrailmarkSans"],
-           "text-size":["interpolate",["linear"],["zoom"],6,11,12,15],"text-max-width":8},
-          "paint":{"text-color":"${label}","text-halo-color":"${halo}","text-halo-width":1.4}},
-        {"id":"road-name","type":"symbol","source":"openmaptiles","source-layer":"transportation_name",
-         "minzoom":13,
-         "layout":{"text-field":${nameField(lang)},
-          "text-font":["TrailmarkSans"],"text-size":10,
-          "symbol-placement":"line","text-rotation-alignment":"map"},
-         "paint":{"text-color":"${labelDim}","text-halo-color":"${halo}","text-halo-width":1.0}}
+        "paint":{"line-color":"${boundary}","line-width":1.0}},
+       {"id":"water-name","type":"symbol","source":"openmaptiles","source-layer":"water_name",
+        "layout":{"text-field":${nameField(lang)},
+          "text-font":["TrailmarkSans"],"text-size":12,"text-max-width":8},
+        "paint":{"text-color":"${waterName}","text-halo-color":"${halo}","text-halo-width":1.0}},
+       {"id":"place-name","type":"symbol","source":"openmaptiles","source-layer":"place",
+        "filter":["match",["get","class"],[$placeClasses],true,false],
+        "layout":{"text-field":${nameField(lang)},
+          "text-font":["TrailmarkSans"],
+          "text-size":["interpolate",["linear"],["zoom"],6,11,12,15],"text-max-width":8},
+        "paint":{"text-color":"${label}","text-halo-color":"${halo}","text-halo-width":1.4}},
+       {"id":"road-name","type":"symbol","source":"openmaptiles","source-layer":"transportation_name",
+        "minzoom":${if (rich) 11 else 12},
+        "layout":{"text-field":${nameField(lang)},
+         "text-font":["TrailmarkSans"],"text-size":${if (rich) 11 else 10},
+         "symbol-placement":"line","text-rotation-alignment":"map","text-max-width":9,
+         "symbol-sort-key":["coalesce",["to-number",["get","scalerank"]],0]},
+        "paint":{"text-color":"${label}","text-halo-color":"${halo}","text-halo-width":1.2}}
      ]}
     """.trimIndent()
 }
@@ -523,6 +581,8 @@ fun TrailmarkMap(
     val t = LocalTexts.current
     val lang = LocalLang.current
     val prefs = remember { context.getSharedPreferences("trailmark", Context.MODE_PRIVATE) }
+    val mapStyle = remember(prefs) { mapStyleOf(prefs) }
+    val richMap = mapStyleRich(mapStyle)
     var pois by remember { mutableStateOf(prefs.getBoolean("map_pois", false)) }
     var routeColor by remember { mutableStateOf(prefs.getBoolean("route_color", false)) }
     val route = remember(points) { points.filter { it.type != WaypointType.REJECTED } }
@@ -714,20 +774,46 @@ fun TrailmarkMap(
     // Rebuilt when the shape changes: the sprite images and the comet layers are
     // registered per style, so a shape that lapses mid-session must rebuild them
     // or the marker would reference an image that was never added.
-    LaunchedEffect(packPath, dark, lang.code, online, puckStyle) {
+    LaunchedEffect(packPath, dark, mapStyle, lang.code, online, puckStyle) {
         mapView.getMapAsync { map ->
+            val darkMap = mapStyleDark(mapStyle)
             val builder = when {
                 packPath != null && !online ->
-                    Style.Builder().fromJson(vectorStyle(packPath, glyphsBase, dark, lang.code))
-                else -> Style.Builder().fromUri(if (dark) ONLINE_STYLE_URL else ONLINE_STYLE_URL_LIGHT)
+                    Style.Builder().fromJson(
+                        vectorStyle(packPath, glyphsBase, darkMap, lang.code, richMap),
+                    )
+                else -> Style.Builder().fromUri(
+                    if (darkMap) ONLINE_STYLE_URL else ONLINE_STYLE_URL_LIGHT,
+                )
             }
             // Effects must not touch the old style once a new one starts loading.
             style = null
             map.setStyle(builder) { s ->
+                if (online && richMap && s.getLayer("trailmark-road-casing") == null) {
+                    // OpenFreeMap casings cover motorways only. Rich mode adds a
+                    // thin dark edge under every street, below the hosted labels.
+                    val cased = LineLayer("trailmark-road-casing", "openmaptiles")
+                        .withProperties(
+                            lineColor(if (darkMap) "#090C0E" else "#D9D5CB"),
+                            lineWidth(
+                                Expression.interpolate(
+                                    Expression.linear(), Expression.zoom(),
+                                    Expression.literal(12f), Expression.literal(0.8f),
+                                    Expression.literal(16f), Expression.literal(4.5f),
+                                    Expression.literal(19f), Expression.literal(9f),
+                                ),
+                            ),
+                            lineOpacity(0.65f),
+                        )
+                    cased.withSourceLayer("transportation")
+                    cased.minZoom = 12f
+                    val firstLine = s.layers.firstOrNull { it is LineLayer }?.id
+                    if (firstLine != null) s.addLayerBelow(cased, firstLine) else s.addLayer(cased)
+                }
                 if (online && s.getLayer("3d-buildings") == null) {
                     val b3d = FillExtrusionLayer("3d-buildings", "openmaptiles")
                         .withProperties(
-                            fillExtrusionColor(if (dark) "#1E2429" else "#D8DBD6"),
+                            fillExtrusionColor(if (darkMap) "#1E2429" else "#D8DBD6"),
                             fillExtrusionHeight(
                                 Expression.coalesce(Expression.get("render_height"), Expression.literal(8f)),
                             ),
@@ -742,14 +828,41 @@ fun TrailmarkMap(
                     if (below != null) s.addLayerBelow(b3d, below) else s.addLayer(b3d)
                 }
                 val offlineVector = packPath != null && !online
+                if (online && richMap && s.getLayer("trailmark-road-name") == null) {
+                    // The hosted style names only major roads at low zoom. Rich
+                    // mode adds localized street names from zoom 11 on.
+                    val names = SymbolLayer("trailmark-road-name", "openmaptiles")
+                        .withProperties(
+                            textField(
+                                Expression.coalesce(
+                                    Expression.get("name:" + lang.code),
+                                    Expression.get("name"),
+                                ),
+                            ),
+                            textFont(arrayOf("Noto Sans Regular")),
+                            textSize(11f),
+                            textMaxWidth(9f),
+                            textColor(if (darkMap) "#E8EEEA" else "#1F2429"),
+                            textHaloColor(if (darkMap) "#0E1113" else "#FFFFFF"),
+                            textHaloWidth(1.2f),
+                        )
+                    names.withSourceLayer("transportation_name")
+                    names.setFilter(
+                        Expression.raw(
+                            """["match",["get","class"],["motorway","trunk","primary","secondary","tertiary","minor","residential","service"],true,false]""",
+                        ),
+                    )
+                    names.minZoom = 11f
+                    s.addLayer(names)
+                }
                 val poiFilter = Expression.raw(
                     """["in","class","shop","restaurant","cafe","fast_food","bakery","bar","bank","pharmacy","hospital","fuel","supermarket","grocery","convenience","marketplace","hotel","station","bus","railway","transit","attraction","museum","theatre","cinema"]""",
                 )
                 val poiVis = visibility(if (pois) Property.VISIBLE else Property.NONE)
                 val poiDot = CircleLayer("poi-dot", "openmaptiles").withProperties(
-                    circleColor(if (dark) "#AEB6BF" else "#8A929B"),
+                    circleColor(if (darkMap) "#AEB6BF" else "#8A929B"),
                     circleRadius(3.5f),
-                    circleStrokeColor(if (dark) "#0E1113" else "#FFFFFF"),
+                    circleStrokeColor(if (darkMap) "#0E1113" else "#FFFFFF"),
                     circleStrokeWidth(1.2f),
                     poiVis,
                 )
@@ -767,8 +880,8 @@ fun TrailmarkMap(
                     textFont(arrayOf(if (offlineVector) "TrailmarkSans" else "Noto Sans Regular")),
                     textSize(10f),
                     textMaxWidth(8f),
-                    textColor(if (dark) "#C9D2CC" else "#3F464E"),
-                    textHaloColor(if (dark) "#0E1113" else "#FFFFFF"),
+                    textColor(if (darkMap) "#C9D2CC" else "#3F464E"),
+                    textHaloColor(if (darkMap) "#0E1113" else "#FFFFFF"),
                     textHaloWidth(1.0f),
                     poiVis,
                 )
@@ -779,7 +892,7 @@ fun TrailmarkMap(
                 s.addSource(GeoJsonSource("plan-source", EMPTY))
                 s.addLayer(
                     LineLayer("plan-casing", "plan-source").withProperties(
-                        lineColor(if (dark) "#0E1113" else "#FFFFFF"),
+                        lineColor(if (darkMap) "#0E1113" else "#FFFFFF"),
                         lineWidth(8f),
                         lineOpacity(0.45f),
                     ),
@@ -814,7 +927,7 @@ fun TrailmarkMap(
                 // a light or busy satellite basemap swallowed a bare 5px stroke.
                 s.addLayer(
                     LineLayer("route-casing", "route-source").withProperties(
-                        lineColor(if (dark) "#0E1113" else "#FFFFFF"),
+                        lineColor(if (darkMap) "#0E1113" else "#FFFFFF"),
                         lineWidth(8f),
                         lineOpacity(0.55f),
                         lineCap(Property.LINE_CAP_ROUND),

@@ -1,6 +1,7 @@
 package dev.toufik.trailmark.app.maps
 
 import android.content.Context
+import android.content.SharedPreferences
 import dev.toufik.trailmark.regions.BytesFetcher
 import dev.toufik.trailmark.regions.RegionFiles
 import dev.toufik.trailmark.regions.RegionManager
@@ -19,6 +20,27 @@ const val ROUTING_MANIFEST_URL =
 /** The global online basemap. Also the style offline areas are downloaded for. */
 const val ONLINE_STYLE_URL = "https://tiles.openfreemap.org/styles/dark"
 const val ONLINE_STYLE_URL_LIGHT = "https://tiles.openfreemap.org/styles/positron"
+
+/** Map style preference key and its values. */
+const val MAP_STYLE_KEY = "map_style"
+const val MAP_STYLE_DARK = "dark"
+const val MAP_STYLE_LIGHT = "light"
+const val MAP_STYLE_RICH = "rich"
+
+/**
+ * Current map style. The legacy `map_dark` boolean is migrated on first read:
+ * dark stays dark, light stays light.
+ */
+fun mapStyleOf(prefs: SharedPreferences): String {
+    prefs.getString(MAP_STYLE_KEY, null)?.let { return it }
+    return if (prefs.getBoolean("map_dark", true)) MAP_STYLE_DARK else MAP_STYLE_LIGHT
+}
+
+/** Dark palette (online dark style / dark offline style). Rich rides on the light base. */
+fun mapStyleDark(style: String): Boolean = style == MAP_STYLE_DARK
+
+/** Rich = maximum detail: earlier street labels and POIs, full offline road hierarchy. */
+fun mapStyleRich(style: String): Boolean = style == MAP_STYLE_RICH
 
 /** A File-backed [RegionFiles] rooted in the app's private storage. */
 class FileRegionFiles(private val dir: File) : RegionFiles {

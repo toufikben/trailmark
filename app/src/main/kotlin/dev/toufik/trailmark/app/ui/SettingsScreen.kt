@@ -75,6 +75,11 @@ import dev.toufik.trailmark.app.Units
 import dev.toufik.trailmark.app.backup.BackupStore
 import dev.toufik.trailmark.app.extraText
 import dev.toufik.trailmark.app.health.HealthSync
+import dev.toufik.trailmark.app.maps.MAP_STYLE_DARK
+import dev.toufik.trailmark.app.maps.MAP_STYLE_LIGHT
+import dev.toufik.trailmark.app.maps.MAP_STYLE_RICH
+import dev.toufik.trailmark.app.maps.MAP_STYLE_KEY
+import dev.toufik.trailmark.app.maps.mapStyleOf
 import dev.toufik.trailmark.app.service.TtsVoice
 import dev.toufik.trailmark.app.trialClock
 import kotlinx.coroutines.Dispatchers
@@ -88,7 +93,7 @@ fun SettingsScreen(lang: Lang, onLang: (Lang) -> Unit, onPaywall: () -> Unit) {
     val context = LocalContext.current
     val t = LocalTexts.current
     val prefs = remember { context.getSharedPreferences("trailmark", Context.MODE_PRIVATE) }
-    var dark by remember { mutableStateOf(prefs.getBoolean("map_dark", true)) }
+    var mapStyle by remember { mutableStateOf(mapStyleOf(prefs)) }
     var imperial by remember { mutableStateOf(Units.imperial) }
     var voice by remember { mutableStateOf(prefs.getBoolean("voice_coach", true)) }
     var ghostVoice by remember { mutableStateOf(prefs.getBoolean("ghost_voice", true)) }
@@ -206,16 +211,22 @@ fun SettingsScreen(lang: Lang, onLang: (Lang) -> Unit, onPaywall: () -> Unit) {
                 SettingsRow(t.mapTheme) {
                     Segmented(
                         aLabel = t.themeDark,
-                        aSelected = dark,
+                        aSelected = mapStyle == MAP_STYLE_DARK,
                         onA = {
-                            dark = true
-                            prefs.edit().putBoolean("map_dark", true).apply()
+                            mapStyle = MAP_STYLE_DARK
+                            prefs.edit().putString(MAP_STYLE_KEY, MAP_STYLE_DARK).apply()
                         },
                         bLabel = t.themeLight,
-                        bSelected = !dark,
+                        bSelected = mapStyle == MAP_STYLE_LIGHT,
                         onB = {
-                            dark = false
-                            prefs.edit().putBoolean("map_dark", false).apply()
+                            mapStyle = MAP_STYLE_LIGHT
+                            prefs.edit().putString(MAP_STYLE_KEY, MAP_STYLE_LIGHT).apply()
+                        },
+                        cLabel = extraText(lang, "mapDetail"),
+                        cSelected = mapStyle == MAP_STYLE_RICH,
+                        onC = {
+                            mapStyle = MAP_STYLE_RICH
+                            prefs.edit().putString(MAP_STYLE_KEY, MAP_STYLE_RICH).apply()
                         },
                     )
                 }
@@ -704,7 +715,7 @@ private fun SettingsRow(label: String, control: @Composable () -> Unit) {
     }
 }
 
-/** Two-option segmented control: the active segment gets an accent-tinted pill. */
+/** Three-option segmented control: the active segment gets an accent-tinted pill. */
 @Composable
 private fun Segmented(
     aLabel: String,
@@ -713,6 +724,9 @@ private fun Segmented(
     bLabel: String,
     bSelected: Boolean,
     onB: () -> Unit,
+    cLabel: String? = null,
+    cSelected: Boolean = false,
+    onC: () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -721,13 +735,19 @@ private fun Segmented(
             .padding(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        SegmentedButton(aLabel, aSelected, onA)
-        SegmentedButton(bLabel, bSelected, onB)
+        SegmentedButton(aLabel, aSelected, onA, Modifier.weight(1f))
+        SegmentedButton(bLabel, bSelected, onB, Modifier.weight(1f))
+        if (cLabel != null) SegmentedButton(cLabel, cSelected, onC, Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun SegmentedButton(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun SegmentedButton(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val bg by animateColorAsState(
         targetValue = if (selected) Palette.accent.copy(alpha = 0.18f) else Color.Transparent,
         label = "seg-bg",
@@ -737,15 +757,15 @@ private fun SegmentedButton(label: String, selected: Boolean, onClick: () -> Uni
         label = "seg-fg",
     )
     Box(
-        modifier = Modifier
+        modifier = modifier
             .clip(RoundedCornerShape(9.dp))
             .background(bg)
             .clickable(onClick = onClick)
             .heightIn(min = 36.dp)
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = fg, fontSize = 13.sp)
+        Text(label, color = fg, fontSize = 12.sp, maxLines = 1)
     }
 }
 

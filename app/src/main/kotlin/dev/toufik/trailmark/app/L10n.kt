@@ -945,6 +945,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "امسح الرمز أو انسخ الرابط",
         "copyLink" to "نسخ الرابط",
         "linkCopied" to "تم نسخ الرابط",
+        "mapDetail" to "تفاصيل عالية",
+
     ),
     Lang.EN to mapOf(
         "search" to "Search", "noResults" to "No results", "media" to "Media",
@@ -970,6 +972,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Scan the code or copy the link",
         "copyLink" to "Copy link",
         "linkCopied" to "Link copied",
+        "mapDetail" to "High detail",
+
     ),
     Lang.FR to mapOf(
         "search" to "Rechercher", "noResults" to "Aucun résultat", "media" to "Médias",
@@ -995,6 +999,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Scannez le code ou copiez le lien",
         "copyLink" to "Copier le lien",
         "linkCopied" to "Lien copié",
+        "mapDetail" to "Détails élevés",
+
     ),
     Lang.ES to mapOf(
         "search" to "Buscar", "noResults" to "Sin resultados", "media" to "Medios",
@@ -1020,6 +1026,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Escanea el código o copia el enlace",
         "copyLink" to "Copiar enlace",
         "linkCopied" to "Enlace copiado",
+        "mapDetail" to "Alto detalle",
+
     ),
     Lang.PT to mapOf(
         "search" to "Pesquisar", "noResults" to "Sem resultados", "media" to "Mídia",
@@ -1045,6 +1053,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Digitalize o código ou copie o link",
         "copyLink" to "Copiar link",
         "linkCopied" to "Link copiado",
+        "mapDetail" to "Alto detalhe",
+
     ),
     Lang.DE to mapOf(
         "search" to "Suchen", "noResults" to "Keine Ergebnisse", "media" to "Medien",
@@ -1070,6 +1080,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Code scannen oder Link kopieren",
         "copyLink" to "Link kopieren",
         "linkCopied" to "Link kopiert",
+        "mapDetail" to "Hohe Details",
+
     ),
     Lang.IT to mapOf(
         "search" to "Cerca", "noResults" to "Nessun risultato", "media" to "Media",
@@ -1095,6 +1107,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Scansiona il codice o copia il link",
         "copyLink" to "Copia link",
         "linkCopied" to "Link copiato",
+        "mapDetail" to "Alta dettagli",
+
     ),
     Lang.NL to mapOf(
         "search" to "Zoeken", "noResults" to "Geen resultaten", "media" to "Media",
@@ -1120,6 +1134,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Scan de code of kopieer de link",
         "copyLink" to "Link kopiëren",
         "linkCopied" to "Link gekopieerd",
+        "mapDetail" to "Hoge detail",
+
     ),
     Lang.PL to mapOf(
         "search" to "Szukaj", "noResults" to "Brak wyników", "media" to "Multimedia",
@@ -1145,6 +1161,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Zeskanuj kod lub skopiuj link",
         "copyLink" to "Kopiuj link",
         "linkCopied" to "Link skopiowany",
+        "mapDetail" to "Wysokie detale",
+
     ),
     Lang.RU to mapOf(
         "search" to "Поиск", "noResults" to "Нет результатов", "media" to "Медиа",
@@ -1170,6 +1188,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Отсканируйте код или скопируйте ссылку",
         "copyLink" to "Копировать ссылку",
         "linkCopied" to "Ссылка скопирована",
+        "mapDetail" to "Высокая детальность",
+
     ),
     Lang.TR to mapOf(
         "search" to "Ara", "noResults" to "Sonuç yok", "media" to "Medya",
@@ -1195,6 +1215,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Kodu tarayın veya bağlantıyı kopyalayın",
         "copyLink" to "Bağlantıyı kopyala",
         "linkCopied" to "Bağlantı kopyalandı",
+        "mapDetail" to "Yüksek detay",
+
     ),
     Lang.ID to mapOf(
         "search" to "Cari", "noResults" to "Tidak ada hasil", "media" to "Media",
@@ -1220,6 +1242,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "Pindai kode atau salin tautan",
         "copyLink" to "Salin tautan",
         "linkCopied" to "Tautan disalin",
+        "mapDetail" to "Detail tinggi",
+
     ),
     Lang.HI to mapOf(
         "search" to "खोजें", "noResults" to "कोई परिणाम नहीं", "media" to "मीडिया",
@@ -1245,6 +1269,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "कोड स्कैन करें या लिंक कॉपी करें",
         "copyLink" to "लिंक कॉपी करें",
         "linkCopied" to "लिंक कॉपी हो गया",
+        "mapDetail" to "उच्च विवरण",
+
     ),
     Lang.JA to mapOf(
         "search" to "検索", "noResults" to "結果なし", "media" to "メディア",
@@ -1270,6 +1296,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "コードをスキャンするかリンクをコピー",
         "copyLink" to "リンクをコピー",
         "linkCopied" to "リンクをコピーしました",
+        "mapDetail" to "高詳細",
+
     ),
     Lang.KO to mapOf(
         "search" to "검색", "noResults" to "결과 없음", "media" to "미디어",
@@ -1295,6 +1323,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "코드를 스캔하거나 링크를 복사하세요",
         "copyLink" to "링크 복사",
         "linkCopied" to "링크가 복사되었습니다",
+        "mapDetail" to "높은 세부정보",
+
     ),
     Lang.ZH to mapOf(
         "search" to "搜索", "noResults" to "无结果", "media" to "媒体",
@@ -1320,6 +1350,8 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
         "shareAppHint" to "扫描二维码或复制链接",
         "copyLink" to "复制链接",
         "linkCopied" to "链接已复制",
+        "mapDetail" to "高精度",
+
     ),
 )
 
