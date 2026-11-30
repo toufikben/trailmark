@@ -793,7 +793,7 @@ fun TrailmarkMap(
                     // OpenFreeMap only casings motorways and major roads. Rich
                     // mode adds a darker edge under every class, sized from the
                     // hosted line widths so it stays visible at each zoom.
-                    val casingColor = if (darkMap) "#080A0B" else "#CFCBC3"
+                    val casingColor = if (darkMap) "#080A0B" else "#C6C1B7"
                     val casingOpacity = if (darkMap) 0.9f else 0.8f
                     val anchor = s.layers.firstOrNull { it.id == "highway_path" }?.id
                         ?: s.layers.firstOrNull { it is LineLayer }?.id
@@ -833,6 +833,29 @@ fun TrailmarkMap(
                         """["+",["interpolate",["exponential",1.4],["zoom"],6,1.3,20,30],3.0]""",
                         6f,
                     )
+                    // The hosted minor roads are grey, barely darker than the
+                    // basemap. A white fill over them turns the streets into the
+                    // crisp ribbons the casing was drawn for.
+                    val fill = LineLayer("trailmark-fill-minor", "openmaptiles")
+                        .withProperties(
+                            lineColor("#FFFFFF"),
+                            lineWidth(
+                                Expression.raw(
+                                    """["interpolate",["exponential",1.55],["zoom"],13,1.8,20,20]""",
+                                ),
+                            ),
+                            lineCap(Property.LINE_CAP_ROUND),
+                            lineJoin(Property.LINE_JOIN_ROUND),
+                        )
+                    fill.withSourceLayer("transportation")
+                    fill.minZoom = 9f
+                    fill.setFilter(
+                        Expression.raw(
+                            """["match",["get","class"],["minor","service","track","residential","living_street"],true,false]""",
+                        ),
+                    )
+                    val hostedMinor = s.layers.firstOrNull { it.id == "highway_minor" }?.id
+                    if (hostedMinor != null) s.addLayerAbove(fill, hostedMinor) else s.addLayer(fill)
                 }
                 if (online && s.getLayer("3d-buildings") == null) {
                     val b3d = FillExtrusionLayer("3d-buildings", "openmaptiles")
@@ -877,8 +900,6 @@ fun TrailmarkMap(
                         ),
                     )
                     names.minZoom = 11f
-                    // Hosted labels take over from zoom 15; ours only fills the gap.
-                    names.maxZoom = 15f
                     s.addLayer(names)
                 }
                 val poiFilter = Expression.raw(
