@@ -798,9 +798,9 @@ fun TrailmarkMap(
                             lineWidth(
                                 Expression.interpolate(
                                     Expression.linear(), Expression.zoom(),
-                                    Expression.literal(12f), Expression.literal(0.8f),
-                                    Expression.literal(16f), Expression.literal(4.5f),
-                                    Expression.literal(19f), Expression.literal(9f),
+                                    Expression.stop(12f, 0.8f),
+                                    Expression.stop(16f, 4.5f),
+                                    Expression.stop(19f, 9f),
                                 ),
                             ),
                             lineOpacity(0.65f),
