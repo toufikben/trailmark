@@ -875,33 +875,6 @@ fun TrailmarkMap(
                     if (below != null) s.addLayerBelow(b3d, below) else s.addLayer(b3d)
                 }
                 val offlineVector = packPath != null && !online
-                if (online && richMap && s.getLayer("trailmark-road-name") == null) {
-                    // The hosted style names only major roads at low zoom. Rich
-                    // mode adds localized street names from zoom 11 on.
-                    val names = SymbolLayer("trailmark-road-name", "openmaptiles")
-                        .withProperties(
-                            textField(
-                                Expression.coalesce(
-                                    Expression.get("name:" + lang.code),
-                                    Expression.get("name"),
-                                ),
-                            ),
-                            textFont(arrayOf("Noto Sans Regular")),
-                            textSize(11f),
-                            textMaxWidth(9f),
-                            textColor(if (darkMap) "#E8EEEA" else "#1F2429"),
-                            textHaloColor(if (darkMap) "#0E1113" else "#FFFFFF"),
-                            textHaloWidth(1.2f),
-                        )
-                    names.withSourceLayer("transportation_name")
-                    names.setFilter(
-                        Expression.raw(
-                            """["match",["get","class"],["motorway","trunk","primary","secondary","tertiary","minor","residential","service"],true,false]""",
-                        ),
-                    )
-                    names.minZoom = 11f
-                    s.addLayer(names)
-                }
                 val poiFilter = Expression.raw(
                     """["in","class","shop","restaurant","cafe","fast_food","bakery","bar","bank","pharmacy","hospital","fuel","supermarket","grocery","convenience","marketplace","hotel","station","bus","railway","transit","attraction","museum","theatre","cinema"]""",
                 )
@@ -936,6 +909,33 @@ fun TrailmarkMap(
                 poiLabel.setFilter(poiFilter)
                 poiLabel.minZoom = 14f
                 s.addLayer(poiLabel)
+                if (online && richMap && s.getLayer("trailmark-road-name") == null) {
+                    // Added after the POI labels so street names win the shared
+                    // collision test; POI dots still show underneath.
+                    val names = SymbolLayer("trailmark-road-name", "openmaptiles")
+                        .withProperties(
+                            textField(
+                                Expression.coalesce(
+                                    Expression.get("name:" + lang.code),
+                                    Expression.get("name"),
+                                ),
+                            ),
+                            textFont(arrayOf("Noto Sans Regular")),
+                            textSize(11f),
+                            textMaxWidth(9f),
+                            textColor(if (darkMap) "#E8EEEA" else "#1F2429"),
+                            textHaloColor(if (darkMap) "#0E1113" else "#FFFFFF"),
+                            textHaloWidth(1.2f),
+                        )
+                    names.withSourceLayer("transportation_name")
+                    names.setFilter(
+                        Expression.raw(
+                            """["match",["get","class"],["motorway","trunk","primary","secondary","tertiary","minor","residential","service"],true,false]""",
+                        ),
+                    )
+                    names.minZoom = 11f
+                    s.addLayer(names)
+                }
                 s.addSource(GeoJsonSource("plan-source", EMPTY))
                 s.addLayer(
                     LineLayer("plan-casing", "plan-source").withProperties(
