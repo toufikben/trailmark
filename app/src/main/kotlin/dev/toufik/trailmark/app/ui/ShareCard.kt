@@ -72,7 +72,7 @@ fun ShareAppCard(lang: Lang) {
                     modifier = Modifier
                         .size(92.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Color.White)
+                        .background(androidx.compose.ui.graphics.Color.White)
                         .padding(6.dp),
                 )
                 Spacer(Modifier.width(14.dp))
