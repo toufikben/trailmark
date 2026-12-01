@@ -1,6 +1,7 @@
 package dev.toufik.trailmark.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,6 +62,8 @@ fun RegionsScreen(onBack: () -> Unit, onPaywall: () -> Unit) {
     var installed by remember { mutableStateOf(setOf<String>()) }
     var routingInstalled by remember { mutableStateOf(setOf<String>()) }
     var savedAreas by remember { mutableStateOf(listOf<SavedRegion>()) }
+    var picked by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var picking by remember { mutableStateOf(false) }
     val manager = remember { MapPacks.manager(context) }
     val routingManager = remember { MapPacks.routingManager(context) }
     val regions = remember { OfflineRegions(context) }
@@ -99,6 +102,7 @@ fun RegionsScreen(onBack: () -> Unit, onPaywall: () -> Unit) {
         }
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Surface(color = Palette.bg, modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -111,6 +115,9 @@ fun RegionsScreen(onBack: () -> Unit, onPaywall: () -> Unit) {
                     OfflineAreaCard(
                         blocked = !pro && savedAreas.size >= FREE_OFFLINE_AREAS,
                         onBlocked = onPaywall,
+                        pickedCenter = picked,
+                        onPickOnMap = { picking = true },
+                        onUseLocation = { picked = null },
                         onCompleted = {
                             scope.launch { savedAreas = regions.list() }
                         },
@@ -294,5 +301,16 @@ fun RegionsScreen(onBack: () -> Unit, onPaywall: () -> Unit) {
                 }
             }
         }
+    }
+    if (picking) {
+        OfflinePickScreen(
+            initial = picked,
+            onCancel = { picking = false },
+            onConfirm = {
+                picked = it
+                picking = false
+            },
+        )
+    }
     }
 }

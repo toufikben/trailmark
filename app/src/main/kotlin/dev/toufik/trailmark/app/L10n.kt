@@ -922,6 +922,9 @@ fun achievementTitle(lang: Lang, id: String): String =
  */
 private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
     Lang.AR to mapOf(
+        "areaHere" to "موقعي", "areaPick" to "على الخريطة", "areaPicked" to "منطقة مختارة",
+        "areaConfirm" to "تأكيد", "areaHint" to "حرّك الخريطة حتى تضع العلامة على المنطقة المطلوبة", "bigDownload" to "تنزيل كبير",
+        "bigHint" to "حجم كبير — سيستغرق وقتاً ويستهلك بيانات", "bigDownloadBody" to "سيُنزّل %s م.ب تقريباً وقد يستغرق وقتاً. متابعة؟",
         "search" to "بحث", "noResults" to "لا نتائج", "media" to "وسائط",
         "volume" to "المسافة", "count" to "العدد", "speed" to "السرعة", "climb" to "الصعود",
         "variety" to "التنوّع", "streak" to "السلاسل", "time" to "التوقيت",
@@ -949,6 +952,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.EN to mapOf(
+        "areaHere" to "My location", "areaPick" to "Pick on map", "areaPicked" to "Selected area",
+        "areaConfirm" to "Confirm", "areaHint" to "Move the map until the marker sits on the area you want", "bigDownload" to "Large download",
+        "bigHint" to "Large size — slower and data-heavy", "bigDownloadBody" to "About %s MB will be downloaded and it may take a while. Continue?",
         "search" to "Search", "noResults" to "No results", "media" to "Media",
         "volume" to "Distance", "count" to "Count", "speed" to "Speed", "climb" to "Climb",
         "variety" to "Variety", "streak" to "Streaks", "time" to "Time of day",
@@ -976,6 +982,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.FR to mapOf(
+        "areaHere" to "Ma position", "areaPick" to "Sur la carte", "areaPicked" to "Zone choisie",
+        "areaConfirm" to "Confirmer", "areaHint" to "Déplacez la carte jusqu'à placer le repère sur la zone voulue", "bigDownload" to "Téléchargement important",
+        "bigHint" to "Fichier volumineux — plus lent et gourmand en données", "bigDownloadBody" to "Environ %s Mo seront téléchargés, cela peut prendre du temps. Continuer ?",
         "search" to "Rechercher", "noResults" to "Aucun résultat", "media" to "Médias",
         "volume" to "Distance", "count" to "Nombre", "speed" to "Vitesse", "climb" to "Dénivelé",
         "variety" to "Variété", "streak" to "Séries", "time" to "Moment",
@@ -1003,6 +1012,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.ES to mapOf(
+        "areaHere" to "Mi ubicación", "areaPick" to "En el mapa", "areaPicked" to "Zona elegida",
+        "areaConfirm" to "Confirmar", "areaHint" to "Mueve el mapa hasta que el marcador quede sobre la zona deseada", "bigDownload" to "Descarga grande",
+        "bigHint" to "Archivo grande: más lento y consume datos", "bigDownloadBody" to "Se descargarán unos %s MB y puede tardar. ¿Continuar?",
         "search" to "Buscar", "noResults" to "Sin resultados", "media" to "Medios",
         "volume" to "Distancia", "count" to "Cantidad", "speed" to "Velocidad", "climb" to "Desnivel",
         "variety" to "Variedad", "streak" to "Rachas", "time" to "Momento",
@@ -1030,6 +1042,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.PT to mapOf(
+        "areaHere" to "A minha posição", "areaPick" to "No mapa", "areaPicked" to "Zona escolhida",
+        "areaConfirm" to "Confirmar", "areaHint" to "Mova o mapa até o marcador ficar sobre a zona desejada", "bigDownload" to "Descarga grande",
+        "bigHint" to "Ficheiro grande — mais lento e gasta dados", "bigDownloadBody" to "Serão transferidos cerca de %s MB e pode demorar. Continuar?",
         "search" to "Pesquisar", "noResults" to "Sem resultados", "media" to "Mídia",
         "volume" to "Distância", "count" to "Quantidade", "speed" to "Velocidade", "climb" to "Subida",
         "variety" to "Variedade", "streak" to "Sequências", "time" to "Momento",
@@ -1057,6 +1072,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.DE to mapOf(
+        "areaHere" to "Mein Standort", "areaPick" to "Auf der Karte", "areaPicked" to "Gewählter Bereich",
+        "areaConfirm" to "Bestätigen", "areaHint" to "Verschiebe die Karte, bis die Markierung auf dem gewünschten Bereich liegt", "bigDownload" to "Großer Download",
+        "bigHint" to "Große Datei — langsamer und datenintensiv", "bigDownloadBody" to "Es werden etwa %s MB geladen, das kann dauern. Fortfahren?",
         "search" to "Suchen", "noResults" to "Keine Ergebnisse", "media" to "Medien",
         "volume" to "Distanz", "count" to "Anzahl", "speed" to "Tempo", "climb" to "Anstieg",
         "variety" to "Vielfalt", "streak" to "Serien", "time" to "Tageszeit",
@@ -1084,6 +1102,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.IT to mapOf(
+        "areaHere" to "La mia posizione", "areaPick" to "Sulla mappa", "areaPicked" to "Zona scelta",
+        "areaConfirm" to "Conferma", "areaHint" to "Sposta la mappa finché il segnaposto non è sulla zona desiderata", "bigDownload" to "Download grande",
+        "bigHint" to "File grande: più lento e consuma dati", "bigDownloadBody" to "Verranno scaricati circa %s MB e potrebbe volerci tempo. Continuare?",
         "search" to "Cerca", "noResults" to "Nessun risultato", "media" to "Media",
         "volume" to "Distanza", "count" to "Quantità", "speed" to "Velocità", "climb" to "Dislivello",
         "variety" to "Varietà", "streak" to "Serie", "time" to "Momento",
@@ -1111,6 +1132,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.NL to mapOf(
+        "areaHere" to "Mijn locatie", "areaPick" to "Op de kaart", "areaPicked" to "Gekozen gebied",
+        "areaConfirm" to "Bevestigen", "areaHint" to "Sleep de kaart tot de markering op het gewenste gebied staat", "bigDownload" to "Grote download",
+        "bigHint" to "Groot bestand — trager en veel data", "bigDownloadBody" to "Er wordt ongeveer %s MB gedownload, dat kan even duren. Doorgaan?",
         "search" to "Zoeken", "noResults" to "Geen resultaten", "media" to "Media",
         "volume" to "Afstand", "count" to "Aantal", "speed" to "Snelheid", "climb" to "Klim",
         "variety" to "Variëteit", "streak" to "Reeksen", "time" to "Moment",
@@ -1138,6 +1162,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.PL to mapOf(
+        "areaHere" to "Moja lokalizacja", "areaPick" to "Na mapie", "areaPicked" to "Wybrany obszar",
+        "areaConfirm" to "Potwierdź", "areaHint" to "Przesuń mapę, aż znacznik znajdzie się na wybranym obszarze", "bigDownload" to "Duże pobieranie",
+        "bigHint" to "Duży plik — wolniej i zużywa dane", "bigDownloadBody" to "Pobrane zostanie około %s MB, może to potrwać. Kontynuować?",
         "search" to "Szukaj", "noResults" to "Brak wyników", "media" to "Multimedia",
         "volume" to "Dystans", "count" to "Liczba", "speed" to "Tempo", "climb" to "Wzniesienia",
         "variety" to "Różnorodność", "streak" to "Serie", "time" to "Pora",
@@ -1165,6 +1192,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.RU to mapOf(
+        "areaHere" to "Моё местоположение", "areaPick" to "На карте", "areaPicked" to "Выбранный район",
+        "areaConfirm" to "Подтвердить", "areaHint" to "Двигайте карту, пока метка не встанет на нужный район", "bigDownload" to "Большая загрузка",
+        "bigHint" to "Большой файл — медленнее и тратит трафик", "bigDownloadBody" to "Будет загружено около %s МБ, это может занять время. Продолжить?",
         "search" to "Поиск", "noResults" to "Нет результатов", "media" to "Медиа",
         "volume" to "Дистанция", "count" to "Количество", "speed" to "Скорость", "climb" to "Набор",
         "variety" to "Разнообразие", "streak" to "Серии", "time" to "Время суток",
@@ -1192,6 +1222,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.TR to mapOf(
+        "areaHere" to "Konumum", "areaPick" to "Haritada", "areaPicked" to "Seçilen alan",
+        "areaConfirm" to "Onayla", "areaHint" to "İşaretçi istediğin alana gelene kadar haritayı kaydır", "bigDownload" to "Büyük indirme",
+        "bigHint" to "Büyük dosya — daha yavaş ve veri yoğun", "bigDownloadBody" to "Yaklaşık %s MB indirilecek ve biraz sürebilir. Devam?",
         "search" to "Ara", "noResults" to "Sonuç yok", "media" to "Medya",
         "volume" to "Mesafe", "count" to "Adet", "speed" to "Hız", "climb" to "Tırmanış",
         "variety" to "Çeşitlilik", "streak" to "Seriler", "time" to "Zaman",
@@ -1219,6 +1252,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.ID to mapOf(
+        "areaHere" to "Lokasi saya", "areaPick" to "Di peta", "areaPicked" to "Area terpilih",
+        "areaConfirm" to "Konfirmasi", "areaHint" to "Geser peta sampai penanda berada di area yang diinginkan", "bigDownload" to "Unduhan besar",
+        "bigHint" to "Berkas besar — lebih lambat dan boros data", "bigDownloadBody" to "Sekitar %s MB akan diunduh dan ini bisa memakan waktu. Lanjut?",
         "search" to "Cari", "noResults" to "Tidak ada hasil", "media" to "Media",
         "volume" to "Jarak", "count" to "Jumlah", "speed" to "Kecepatan", "climb" to "Pendakian",
         "variety" to "Variasi", "streak" to "Rentetan", "time" to "Waktu",
@@ -1246,6 +1282,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.HI to mapOf(
+        "areaHere" to "मेरी लोकेशन", "areaPick" to "मैप पर", "areaPicked" to "चुना गया क्षेत्र",
+        "areaConfirm" to "पुष्टि करें", "areaHint" to "मैप को तब तक खिसकाएँ जब तक मार्कर मनचाहे क्षेत्र पर न आ जाए", "bigDownload" to "बड़ा डाउनलोड",
+        "bigHint" to "बड़ी फ़ाइल — धीमी और डेटा भारी", "bigDownloadBody" to "लगभग %s MB डाउनलोड होगा और इसमें समय लग सकता है। जारी रखें?",
         "search" to "खोजें", "noResults" to "कोई परिणाम नहीं", "media" to "मीडिया",
         "volume" to "दूरी", "count" to "संख्या", "speed" to "गति", "climb" to "चढ़ाई",
         "variety" to "विविधता", "streak" to "लगातार", "time" to "समय",
@@ -1273,6 +1312,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.JA to mapOf(
+        "areaHere" to "現在地", "areaPick" to "地図で選ぶ", "areaPicked" to "選択した範囲",
+        "areaConfirm" to "確定", "areaHint" to "マーカーが目的の範囲に来るまで地図を動かしてください", "bigDownload" to "大きいダウンロード",
+        "bigHint" to "大きいファイル — 遅く、データも多く使います", "bigDownloadBody" to "約 %s MB をダウンロードします。時間がかかることがあります。続行しますか？",
         "search" to "検索", "noResults" to "結果なし", "media" to "メディア",
         "volume" to "距離", "count" to "回数", "speed" to "スピード", "climb" to "登り",
         "variety" to "バラエティ", "streak" to "連続", "time" to "時間帯",
@@ -1300,6 +1342,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.KO to mapOf(
+        "areaHere" to "내 위치", "areaPick" to "지도에서 선택", "areaPicked" to "선택한 영역",
+        "areaConfirm" to "확인", "areaHint" to "마커가 원하는 영역에 올 때까지 지도를 움직이세요", "bigDownload" to "큰 다운로드",
+        "bigHint" to "큰 파일 — 느리고 데이터를 많이 씁니다", "bigDownloadBody" to "약 %s MB를 내려받으며 시간이 걸릴 수 있습니다. 계속할까요?",
         "search" to "검색", "noResults" to "결과 없음", "media" to "미디어",
         "volume" to "거리", "count" to "횟수", "speed" to "속도", "climb" to "상승",
         "variety" to "다양성", "streak" to "연속", "time" to "시간대",
@@ -1327,6 +1372,9 @@ private val EXTRA_TEXT: Map<Lang, Map<String, String>> = mapOf(
 
     ),
     Lang.ZH to mapOf(
+        "areaHere" to "我的位置", "areaPick" to "在地图上选择", "areaPicked" to "已选区域",
+        "areaConfirm" to "确定", "areaHint" to "移动地图，直到标记落在需要的区域上", "bigDownload" to "较大的下载",
+        "bigHint" to "文件较大——更慢，也更耗流量", "bigDownloadBody" to "将下载约 %s MB，可能需要一些时间。继续？",
         "search" to "搜索", "noResults" to "无结果", "media" to "媒体",
         "volume" to "距离", "count" to "次数", "speed" to "速度", "climb" to "爬升",
         "variety" to "多样", "streak" to "连胜", "time" to "时段",

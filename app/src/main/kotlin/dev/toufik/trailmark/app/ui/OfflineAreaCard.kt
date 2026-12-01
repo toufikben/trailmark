@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +32,9 @@ import dev.toufik.trailmark.app.LocalLang
 import dev.toufik.trailmark.app.LocalTexts
 import dev.toufik.trailmark.app.Palette
 import dev.toufik.trailmark.app.Texts
+import dev.toufik.trailmark.app.extraText
+import dev.toufik.trailmark.app.maps.ONLINE_STYLE_URL
+import dev.toufik.trailmark.app.maps.ONLINE_STYLE_URL_LIGHT
 import dev.toufik.trailmark.app.maps.OfflineRegions
 import dev.toufik.trailmark.regions.TileMath
 import java.util.Locale
@@ -39,53 +44,115 @@ import kotlinx.coroutines.withContext
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 
-private val RADIUS_CHOICES = listOf(2.0, 5.0, 10.0, 25.0)
+private val RADIUS_CHOICES = listOf(2.0, 5.0, 10.0, 25.0, 50.0)
 private val MAX_ZOOM_CHOICES = listOf(13, 14, 15)
+/** Above this the download is still allowed, but the user confirms the size first. */
 private const val TILE_BUDGET = 3_000L
+/** Above this a download is refused: too large for a phone and a mobile connection. */
+private const val MAX_TILES = 20_000L
 private const val AVG_TILE_BYTES = 22_000.0
-/** Downloads the area around the current position from the global basemap. */
+
+/** Downloads an area around the current position or a point picked on the map. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OfflineAreaCard(
     onCompleted: () -> Unit,
     blocked: Boolean = false,
     onBlocked: () -> Unit = {},
+    pickedCenter: Pair<Double, Double>? = null,
+    onPickOnMap: () -> Unit = {},
+    onUseLocation: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val t = LocalTexts.current
+    val lang = LocalLang.current
     val scope = rememberCoroutineScope()
     val regions = remember { OfflineRegions(context) }
-    var center by remember { mutableStateOf<Pair<Double, Double>?>(null) }
+    var gpsCenter by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var located by remember { mutableStateOf(false) }
     var radiusKm by remember { mutableStateOf(5.0) }
     var maxZoom by remember { mutableStateOf(14) }
     var progress by remember { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
+    var confirmMb by remember { mutableStateOf<Double?>(null) }
 
     LaunchedEffect(Unit) {
-        center = withContext(Dispatchers.IO) { lastKnownCenter(context) }
+        gpsCenter = withContext(Dispatchers.IO) { lastKnownCenter(context) }
         located = true
     }
 
-    val c = center
+    val c = pickedCenter ?: gpsCenter
     val bbox = c?.let { TileMath.bboxAround(it.first, it.second, radiusKm) }
     val tiles = bbox?.let { TileMath.tileCount(it[0], it[1], it[2], it[3], 11, maxZoom) } ?: 0L
     val sizeMb = tiles * AVG_TILE_BYTES / 1_048_576.0
-    val tooBig = tiles > TILE_BUDGET
+    val big = tiles > TILE_BUDGET
+    val tooBig = tiles > MAX_TILES
+
+    fun startDownload() {
+        if (blocked) {
+            onBlocked()
+            return
+        }
+        error = null
+        progress = 0
+        scope.launch {
+            try {
+                val b = bbox ?: return@launch
+                val bounds = LatLngBounds.Builder()
+                    .include(LatLng(b[1], b[0]))
+                    .include(LatLng(b[3], b[2]))
+                    .build()
+                val name = "${
+                    if (pickedCenter != null) extraText(lang, "areaPicked") else t.aroundYou
+                } · ${radiusKm.toInt()} ${t.km}"
+                regions.download(
+                    name = name,
+                    bounds = bounds,
+                    minZoom = 11.0,
+                    maxZoom = maxZoom.toDouble(),
+                    styleUrl = ONLINE_STYLE_URL,
+                    extraStyleUrl = ONLINE_STYLE_URL_LIGHT,
+                    onProgress = { progress = it },
+                )
+                onCompleted()
+            } catch (e: Throwable) {
+                error = e.message ?: t.loadFailed
+            } finally {
+                progress = null
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Text(t.offlineArea, color = Palette.text, fontSize = 18.sp)
         when {
-            !located -> Text(t.searching, color = Palette.textSecondary, fontSize = 13.sp)
+            !located && pickedCenter == null -> Text(t.searching, color = Palette.textSecondary, fontSize = 13.sp)
             c == null -> Text(t.needsLocation, color = Palette.textSecondary, fontSize = 13.sp)
             else -> {
-                Text(
-                    "${t.aroundYou} · ${String.format(Locale.US, "%.5f", c.first)}, ${
-                        String.format(Locale.US, "%.5f", c.second)
-                    }",
-                    color = Palette.textSecondary,
-                    fontSize = 12.sp,
-                )
+                FlowRow(
+                    modifier = Modifier.padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    FilterChip(
+                        selected = pickedCenter == null,
+                        onClick = onUseLocation,
+                        label = { Text(extraText(lang, "areaHere")) },
+                    )
+                    FilterChip(
+                        selected = pickedCenter != null,
+                        onClick = onPickOnMap,
+                        label = { Text(extraText(lang, "areaPick")) },
+                    )
+                    Text(
+                        "${String.format(Locale.US, "%.5f", c.first)}, ${
+                            String.format(Locale.US, "%.5f", c.second)
+                        }",
+                        color = Palette.textSecondary,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
                 FlowRow(
                     modifier = Modifier.padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -124,6 +191,8 @@ fun OfflineAreaCard(
                 )
                 if (tooBig) {
                     Text(t.tooManyTiles, color = Palette.accent, fontSize = 12.sp)
+                } else if (big) {
+                    Text(extraText(lang, "bigHint"), color = Palette.textSecondary, fontSize = 12.sp)
                 }
                 error?.let { Text(it, color = Palette.dangerText, fontSize = 12.sp) }
                 Row(
@@ -134,33 +203,7 @@ fun OfflineAreaCard(
                     Button(
                         enabled = !tooBig && p == null,
                         onClick = {
-                            if (blocked) {
-                                onBlocked()
-                                return@Button
-                            }
-                            error = null
-                            progress = 0
-                            scope.launch {
-                                try {
-                                    val b = bbox ?: return@launch
-                                    val bounds = LatLngBounds.Builder()
-                                        .include(LatLng(b[1], b[0]))
-                                        .include(LatLng(b[3], b[2]))
-                                        .build()
-                                    regions.download(
-                                        name = "${t.aroundYou} · ${radiusKm.toInt()} ${t.km}",
-                                        bounds = bounds,
-                                        minZoom = 11.0,
-                                        maxZoom = maxZoom.toDouble(),
-                                        onProgress = { progress = it },
-                                    )
-                                    onCompleted()
-                                } catch (e: Throwable) {
-                                    error = e.message ?: t.loadFailed
-                                } finally {
-                                    progress = null
-                                }
-                            }
+                            if (big && !blocked) confirmMb = sizeMb else startDownload()
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Palette.accent,
@@ -185,6 +228,32 @@ fun OfflineAreaCard(
             }
         }
     }
+
+    val mb = confirmMb
+    if (mb != null) {
+        AlertDialog(
+            onDismissRequest = { confirmMb = null },
+            title = { Text(extraText(lang, "bigDownload")) },
+            text = {
+                Text(
+                    String.format(
+                        Locale.US,
+                        extraText(lang, "bigDownloadBody"),
+                        String.format(Locale.US, "%.0f", mb),
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmMb = null
+                    startDownload()
+                }) { Text(extraText(lang, "areaConfirm")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmMb = null }) { Text(t.cancel) }
+            },
+        )
+    }
 }
 
 private fun detailLabel(t: Texts, zoom: Int): String = when (zoom) {
@@ -193,7 +262,8 @@ private fun detailLabel(t: Texts, zoom: Int): String = when (zoom) {
     else -> t.detailFine
 }
 
-private fun lastKnownCenter(context: Context): Pair<Double, Double>? {
+/** Last position known to any provider, or null when none was ever recorded. */
+fun lastKnownCenter(context: Context): Pair<Double, Double>? {
     val lm = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
     var best: Location? = null
     for (p in listOf(
