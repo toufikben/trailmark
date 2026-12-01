@@ -186,10 +186,14 @@ class OfflineRegions(private val context: Context) {
                     return
                 }
                 val name = nameOf(target)
-                // The extra theme is stored under the same name and is hidden;
-                // only the first hidden twin belongs to this area, so areas that
-                // happen to share a label are not deleted together.
-                val twin = all.firstOrNull { it.id != id && nameOf(it) == name && hidden(it) }
+                // The extra theme is stored under the same name, right after its
+                // visible twin, and is hidden. Prefer the next hidden region with
+                // that name so areas that share a label keep their own twin.
+                val twins = all.filter {
+                    it.id != id && nameOf(it) == name && hidden(it)
+                }
+                val twin = twins.filter { it.id > target.id }.minByOrNull { it.id }
+                    ?: twins.minByOrNull { it.id }
                 val group = listOfNotNull(target, twin)
                 var remaining = group.size
                 val done = {
