@@ -261,12 +261,14 @@ class MainActivity : ComponentActivity() {
                         var showWelcome by remember { mutableStateOf(!welcomeSeen) }
                         val recState by RecordingHolder.state.collectAsState()
                         var cameraOpen by remember { mutableStateOf(false) }
+                        var pickingArea by remember { mutableStateOf(false) }
                         // While a run is being recorded the bar slims down to icons so the
                         // sheet below has room; it stays visible, there is nothing to reveal.
                         val compactNav = screen is Screen.Record &&
                             recState.phase == Phase.RECORDING && !cameraOpen
                         LaunchedEffect(screen) {
                             if (screen !is Screen.Record) cameraOpen = false
+                            if (screen !is Screen.Regions) pickingArea = false
                         }
                         val pending = pendingScreen.value
                         LaunchedEffect(pending) {
@@ -354,6 +356,7 @@ class MainActivity : ComponentActivity() {
                                             paywallFrom = Screen.Regions
                                             screen = Screen.Paywall
                                         },
+                                        onPickMode = { pickingArea = it },
                                     )
                                     is Screen.Detail -> DetailScreen(
                                         activityId = s.id,
@@ -368,7 +371,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             AnimatedVisibility(
-                                visible = !cameraOpen,
+                                visible = !cameraOpen && !pickingArea,
                                 enter = slideInVertically(tween(Motion.MED, easing = Motion.EaseOut)) { it },
                                 exit = slideOutVertically(tween(Motion.MED, easing = Motion.EaseOut)) { it },
                             ) {

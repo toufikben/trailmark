@@ -5,7 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -120,22 +119,26 @@ fun OfflinePickScreen(
     Box(modifier = Modifier.fillMaxSize().background(Palette.bg)) {
         AndroidView(modifier = Modifier.fillMaxSize(), factory = { mapView })
 
-        Row(
+        Box(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .fillMaxWidth()
-                .background(Palette.surface.copy(alpha = 0.96f))
+                .background(Palette.surface.copy(alpha = 0.97f))
                 .statusBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(horizontal = 4.dp)
+                .height(52.dp),
         ) {
-            TextButton(onClick = onCancel) { Text(t.back, color = Palette.accent) }
             Text(
                 t.offlineArea,
                 color = Palette.text,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.align(Alignment.Center),
             )
+            TextButton(
+                onClick = onCancel,
+                modifier = Modifier.align(Alignment.CenterStart),
+            ) { Text(t.back, color = Palette.accent) }
         }
 
         Canvas(modifier = Modifier.align(Alignment.Center).size(44.dp)) {

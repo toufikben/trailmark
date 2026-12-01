@@ -65,6 +65,9 @@ private const val TILE_BUDGET = 3_000L
 private const val MAX_TILES = 20_000L
 private const val AVG_TILE_BYTES = 22_000.0
 
+/** Style JSON, sprites and glyphs stored with every area on top of the tiles. */
+private const val STYLE_OVERHEAD_MB = 3.5
+
 private val CardShape = RoundedCornerShape(20.dp)
 private val PillShape = RoundedCornerShape(12.dp)
 
@@ -99,7 +102,11 @@ fun OfflineAreaCard(
     val c = pickedCenter ?: gpsCenter
     val bbox = c?.let { TileMath.bboxAround(it.first, it.second, radiusKm) }
     val tiles = bbox?.let { TileMath.tileCount(it[0], it[1], it[2], it[3], 11, maxZoom) } ?: 0L
-    val sizeMb = tiles * AVG_TILE_BYTES / 1_048_576.0
+    val sizeMb = if (tiles > 0) {
+        tiles * AVG_TILE_BYTES / 1_048_576.0 + STYLE_OVERHEAD_MB
+    } else {
+        0.0
+    }
     val big = tiles > TILE_BUDGET
     val tooBig = tiles > MAX_TILES
 
