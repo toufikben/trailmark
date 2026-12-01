@@ -104,7 +104,7 @@ fun OfflinePickScreen(
                 center = start
             }
             map.addOnCameraIdleListener {
-                val p = map.cameraPosition.target
+                val p = map.cameraPosition?.target ?: return@addOnCameraIdleListener
                 center = p.latitude to p.longitude
             }
         }
