@@ -3,20 +3,26 @@ package dev.toufik.trailmark.app.ui
 import android.content.Context
 import android.location.Location
 import android.location.LocationManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +31,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.toufik.trailmark.app.LocalLang
@@ -46,14 +57,18 @@ import org.maplibre.android.geometry.LatLngBounds
 
 private val RADIUS_CHOICES = listOf(2.0, 5.0, 10.0, 25.0, 50.0)
 private val MAX_ZOOM_CHOICES = listOf(13, 14, 15)
+
 /** Above this the download is still allowed, but the user confirms the size first. */
 private const val TILE_BUDGET = 3_000L
+
 /** Above this a download is refused: too large for a phone and a mobile connection. */
 private const val MAX_TILES = 20_000L
 private const val AVG_TILE_BYTES = 22_000.0
 
+private val CardShape = RoundedCornerShape(20.dp)
+private val PillShape = RoundedCornerShape(12.dp)
+
 /** Downloads an area around the current position or a point picked on the map. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OfflineAreaCard(
     onCompleted: () -> Unit,
@@ -123,107 +138,184 @@ fun OfflineAreaCard(
         }
     }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Text(t.offlineArea, color = Palette.text, fontSize = 18.sp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(Palette.surface)
+            .padding(16.dp),
+    ) {
+        Text(
+            t.offlineArea,
+            color = Palette.text,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            extraText(lang, "areaSub"),
+            color = Palette.textSecondary,
+            fontSize = 12.sp,
+            modifier = Modifier.padding(top = 2.dp),
+        )
+
         when {
-            !located && pickedCenter == null -> Text(t.searching, color = Palette.textSecondary, fontSize = 13.sp)
-            c == null -> Text(t.needsLocation, color = Palette.textSecondary, fontSize = 13.sp)
+            !located && pickedCenter == null -> Text(
+                t.searching,
+                color = Palette.textSecondary,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 14.dp),
+            )
+            c == null -> Text(
+                t.needsLocation,
+                color = Palette.textSecondary,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 14.dp),
+            )
             else -> {
-                FlowRow(
-                    modifier = Modifier.padding(top = 4.dp),
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    FilterChip(
+                    Pill(
                         selected = pickedCenter == null,
                         onClick = onUseLocation,
-                        label = { Text(extraText(lang, "areaHere")) },
-                    )
-                    FilterChip(
+                        modifier = Modifier.weight(1f),
+                    ) { Text(extraText(lang, "areaHere"), fontSize = 13.sp) }
+                    Pill(
                         selected = pickedCenter != null,
                         onClick = onPickOnMap,
-                        label = { Text(extraText(lang, "areaPick")) },
-                    )
+                        modifier = Modifier.weight(1f),
+                    ) { Text(extraText(lang, "areaPick"), fontSize = 13.sp) }
+                }
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
-                        "${String.format(Locale.US, "%.5f", c.first)}, ${
-                            String.format(Locale.US, "%.5f", c.second)
-                        }",
+                        "${formatCoord(c.first)}, ${formatCoord(c.second)}",
                         color = Palette.textSecondary,
                         fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 6.dp),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     )
                 }
-                FlowRow(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+
+                Divider(modifier = Modifier.padding(top = 16.dp, bottom = 2.dp))
+
+                SectionLabel(t.radius)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(t.radius, color = Palette.textSecondary, fontSize = 13.sp)
                     RADIUS_CHOICES.forEach { r ->
-                        FilterChip(
+                        Pill(
                             selected = radiusKm == r,
                             onClick = { radiusKm = r },
-                            label = { Text("${r.toInt()} ${t.km}") },
-                        )
+                            modifier = Modifier.weight(1f),
+                        ) { Text("${r.toInt()} ${t.km}", fontSize = 12.sp) }
                     }
                 }
-                FlowRow(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+
+                SectionLabel(t.detail)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(t.detail, color = Palette.textSecondary, fontSize = 13.sp)
                     MAX_ZOOM_CHOICES.forEach { z ->
-                        FilterChip(
+                        Pill(
                             selected = maxZoom == z,
                             onClick = { maxZoom = z },
-                            label = { Text(detailLabel(t, z)) },
-                        )
+                            modifier = Modifier.weight(1f),
+                        ) { Text(detailLabel(t, z), fontSize = 12.sp) }
                     }
                 }
-                Text(
-                    "${t.approx} $tiles ${t.tiles} · ${
-                        String.format(Locale.US, "%.1f", sizeMb)
-                    } MB",
-                    color = if (tooBig) Palette.accent else Palette.textSecondary,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-                if (tooBig) {
-                    Text(t.tooManyTiles, color = Palette.accent, fontSize = 12.sp)
-                } else if (big) {
-                    Text(extraText(lang, "bigHint"), color = Palette.textSecondary, fontSize = 12.sp)
-                }
-                error?.let { Text(it, color = Palette.dangerText, fontSize = 12.sp) }
+
                 Row(
-                    modifier = Modifier.padding(top = 6.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 14.dp)
+                        .clip(PillShape)
+                        .background(Palette.bg)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val p = progress
-                    Button(
-                        enabled = !tooBig && p == null,
-                        onClick = {
-                            if (big && !blocked) confirmMb = sizeMb else startDownload()
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Palette.accent,
-                            contentColor = Palette.onAccent,
-                        ),
-                    ) { Text(t.downloadArea) }
-                    if (p != null) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "  ${t.installing} $p%",
-                            color = Palette.textSecondary,
-                            fontSize = 13.sp,
-                        )
-                    }
-                    if (blocked) {
-                        Text(
-                            "  " + paywallText(LocalLang.current, "onlyPro"),
+                            "${t.approx} $tiles ${t.tiles}",
                             color = Palette.textSecondary,
                             fontSize = 12.sp,
                         )
+                        if (big) {
+                            Text(
+                                if (tooBig) t.tooManyTiles else extraText(lang, "bigHint"),
+                                color = if (tooBig) Palette.dangerText else Palette.accent,
+                                fontSize = 11.sp,
+                                modifier = Modifier.padding(top = 3.dp),
+                            )
+                        }
                     }
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Text(
+                            String.format(Locale.US, "%.1f", sizeMb) + " MB",
+                            color = if (tooBig) Palette.dangerText else Palette.text,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(start = 12.dp),
+                        )
+                    }
+                }
+
+                error?.let {
+                    Text(
+                        it,
+                        color = Palette.dangerText,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+
+                val p = progress
+                Button(
+                    enabled = !tooBig && p == null,
+                    onClick = {
+                        if (big && !blocked) confirmMb = sizeMb else startDownload()
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 14.dp).height(50.dp),
+                    shape = PillShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Palette.accent,
+                        contentColor = Palette.onAccent,
+                        disabledContainerColor = Palette.accent.copy(alpha = 0.18f),
+                        disabledContentColor = Palette.textSecondary,
+                    ),
+                ) {
+                    Text(
+                        if (p == null) t.downloadArea else "${t.installing} $p%",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                if (p != null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(Palette.bg),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(p / 100f)
+                                .background(Palette.accent),
+                        )
+                    }
+                }
+                if (blocked) {
+                    Text(
+                        paywallText(lang, "onlyPro"),
+                        color = Palette.textSecondary,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
                 }
             }
         }
@@ -255,6 +347,55 @@ fun OfflineAreaCard(
         )
     }
 }
+
+/** One rounded choice inside a row of mutually exclusive pills. */
+@Composable
+private fun Pill(
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .height(38.dp)
+            .clip(PillShape)
+            .background(if (selected) Palette.accent else Palette.bg)
+            .then(
+                if (selected) Modifier
+                else Modifier.border(1.dp, Palette.textSecondary.copy(alpha = 0.22f), PillShape),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides if (selected) Palette.onAccent else Palette.text,
+        ) { content() }
+    }
+}
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text,
+        color = Palette.textSecondary,
+        fontSize = 12.sp,
+        modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
+    )
+}
+
+@Composable
+private fun Divider(modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(Palette.textSecondary.copy(alpha = 0.12f)),
+    )
+}
+
+private fun formatCoord(v: Double): String = String.format(Locale.US, "%.5f", v)
 
 private fun detailLabel(t: Texts, zoom: Int): String = when (zoom) {
     13 -> t.detailLight

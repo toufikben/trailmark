@@ -1,5 +1,6 @@
 package dev.toufik.trailmark.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,12 +11,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +27,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.toufik.trailmark.app.FREE_OFFLINE_AREAS
@@ -128,33 +135,54 @@ fun RegionsScreen(onBack: () -> Unit, onPaywall: () -> Unit) {
                         t.downloadedAreas,
                         color = Palette.text,
                         fontSize = 18.sp,
-                        modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(top = 18.dp, bottom = 8.dp),
                     )
                 }
                 if (savedAreas.isEmpty()) {
                     item(key = "no-areas") {
-                        Text(t.noAreas, color = Palette.textSecondary, fontSize = 13.sp)
+                        Text(
+                            t.noAreas,
+                            color = Palette.textSecondary,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(bottom = 4.dp),
+                        )
                     }
                 } else {
                     items(savedAreas, key = { it.id }) { r ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(Palette.surface)
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(r.name, color = Palette.text, fontSize = 15.sp)
                                 Text(
-                                    "${String.format(Locale.US, "%.1f", r.bytes / 1_048_576.0)} MB · ${r.tiles} ${t.tiles}",
-                                    color = Palette.textSecondary,
-                                    fontSize = 12.sp,
+                                    r.name,
+                                    color = Palette.text,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium,
                                 )
+                                CompositionLocalProvider(
+                                    LocalLayoutDirection provides LayoutDirection.Ltr,
+                                ) {
+                                    Text(
+                                        "${String.format(Locale.US, "%.1f", r.bytes / 1_048_576.0)} MB · ${r.tiles} ${t.tiles}",
+                                        color = Palette.textSecondary,
+                                        fontSize = 12.sp,
+                                        modifier = Modifier.padding(top = 2.dp),
+                                    )
+                                }
                             }
                             TextButton(onClick = {
                                 scope.launch {
                                     runCatching { regions.delete(r.id) }
                                     savedAreas = regions.list()
                                 }
-                            }) { Text(t.delete, color = Palette.textSecondary) }
+                            }) { Text(t.delete, color = Palette.dangerText, fontSize = 13.sp) }
                         }
                     }
                 }
