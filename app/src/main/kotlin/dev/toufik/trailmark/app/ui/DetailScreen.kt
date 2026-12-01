@@ -82,6 +82,8 @@ import dev.toufik.trailmark.app.formatDuration
 import dev.toufik.trailmark.app.formatElevation
 import dev.toufik.trailmark.app.formatPace
 import dev.toufik.trailmark.app.formatSpeed
+import dev.toufik.trailmark.app.maps.mapStyleDark
+import dev.toufik.trailmark.app.maps.mapStyleOf
 import dev.toufik.trailmark.app.matchSegments
 import dev.toufik.trailmark.app.service.PlanRouteHolder
 import dev.toufik.trailmark.app.service.RecordingHolder
@@ -163,7 +165,7 @@ fun DetailScreen(activityId: Long, onBack: () -> Unit, onPaywall: () -> Unit, on
         dev.toufik.trailmark.app.maps.MapPacks.packFor(context, first?.lat, first?.lon)?.absolutePath
     }
     val darkMap = remember {
-        context.getSharedPreferences("trailmark", Context.MODE_PRIVATE).getBoolean("map_dark", true)
+        mapStyleDark(mapStyleOf(context.getSharedPreferences("trailmark", Context.MODE_PRIVATE)))
     }
 
     LaunchedEffect(activityId) {

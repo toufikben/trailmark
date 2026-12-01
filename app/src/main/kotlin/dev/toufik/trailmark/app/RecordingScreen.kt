@@ -78,6 +78,8 @@ import dev.toufik.trailmark.analytics.MIN_GHOST_DURATION_NANOS
 import dev.toufik.trailmark.analytics.rankGhosts
 import dev.toufik.trailmark.analytics.routeOverlapM
 import dev.toufik.trailmark.app.maps.MapPacks
+import dev.toufik.trailmark.app.maps.mapStyleDark
+import dev.toufik.trailmark.app.maps.mapStyleOf
 import dev.toufik.trailmark.app.service.GhostSession
 import dev.toufik.trailmark.app.service.PlanRouteHolder
 import dev.toufik.trailmark.app.service.RecordingHolder
@@ -156,7 +158,7 @@ fun RecordingScreen(
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("trailmark", Context.MODE_PRIVATE) }
-    val darkMap = remember { prefs.getBoolean("map_dark", true) }
+    val darkMap = remember { mapStyleDark(mapStyleOf(prefs)) }
     val t = LocalTexts.current
     val langRef = rememberUpdatedState(LocalLang.current)
     val pro = rememberPro()
