@@ -69,7 +69,12 @@ private const val TILE_BUDGET = 3_000L
 
 /** Above this a download is refused: too large for a phone and a mobile connection. */
 private const val MAX_TILES = 20_000L
-private const val AVG_TILE_BYTES = 14_000.0
+
+/**
+ * Measured on the real tile source: a zoom-14 tile costs about 3.5 KB, a
+ * zoom-12 one about 9 KB. 4 KB across the pyramid errs on the safe side.
+ */
+private const val AVG_TILE_BYTES = 4_000.0
 
 /**
  * Style JSON, sprites and glyphs stored with every area on top of the tiles.
