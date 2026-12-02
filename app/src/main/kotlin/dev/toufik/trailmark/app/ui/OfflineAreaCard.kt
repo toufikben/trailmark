@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import dev.toufik.trailmark.app.LocalLang
 import dev.toufik.trailmark.app.LocalTexts
 import dev.toufik.trailmark.app.Palette
@@ -341,6 +342,9 @@ fun OfflineAreaCard(
     if (mb != null) {
         AlertDialog(
             onDismissRequest = { confirmMb = null },
+            // The tap that opens this dialog is still "outside" the dialog
+            // window when it is released, which would dismiss it on the spot.
+            properties = DialogProperties(dismissOnClickOutside = false),
             title = { Text(extraText(lang, "bigDownload")) },
             text = {
                 Text(
