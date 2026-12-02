@@ -199,7 +199,7 @@ fun RegionsScreen(
                                         LocalLayoutDirection provides LayoutDirection.Ltr,
                                     ) {
                                         Text(
-                                            "${String.format(Locale.US, "%.1f", r.bytes / 1_048_576.0)} MB · ${r.tiles} ${t.tiles}",
+                                            "${String.format(Locale.US, "%.1f", r.bytes / 1_048_576.0)} MB",
                                             color = Palette.textSecondary,
                                             fontSize = 12.sp,
                                             modifier = Modifier.padding(top = 2.dp),

@@ -56,17 +56,26 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 
 private val RADIUS_CHOICES = listOf(2.0, 5.0, 10.0, 25.0, 50.0)
-private val MAX_ZOOM_CHOICES = listOf(13, 14, 15)
+
+/**
+ * The OpenFreeMap vector tiles stop at zoom 14, so this is the whole usable
+ * detail range: z15 would return empty tiles and only inflate the estimate.
+ */
+private val MAX_ZOOM_CHOICES = listOf(12, 13, 14)
 
 /** Above this the download is still allowed, but the user confirms the size first. */
 private const val TILE_BUDGET = 3_000L
 
 /** Above this a download is refused: too large for a phone and a mobile connection. */
 private const val MAX_TILES = 20_000L
-private const val AVG_TILE_BYTES = 22_000.0
+private const val AVG_TILE_BYTES = 14_000.0
 
-/** Style JSON, sprites and glyphs stored with every area on top of the tiles. */
-private const val STYLE_OVERHEAD_MB = 3.5
+/**
+ * Style JSON, sprites and glyphs stored with every area on top of the tiles.
+ * The glyph ranges alone are several megabytes, so small areas are dominated
+ * by this: a measured 2 km / 5 km area stores about 5.5 MB of them.
+ */
+private const val STYLE_OVERHEAD_MB = 5.0
 
 private val CardShape = RoundedCornerShape(20.dp)
 private val PillShape = RoundedCornerShape(12.dp)
@@ -405,8 +414,8 @@ private fun Divider(modifier: Modifier = Modifier) {
 private fun formatCoord(v: Double): String = String.format(Locale.US, "%.5f", v)
 
 private fun detailLabel(t: Texts, zoom: Int): String = when (zoom) {
-    13 -> t.detailLight
-    14 -> t.detailNormal
+    12 -> t.detailLight
+    13 -> t.detailNormal
     else -> t.detailFine
 }
 

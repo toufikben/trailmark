@@ -13,7 +13,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /** A downloaded offline area on disk. */
-data class SavedRegion(val id: Long, val name: String, val tiles: Long, val bytes: Long)
+data class SavedRegion(val id: Long, val name: String, val bytes: Long)
 
 /**
  * On-device offline areas for the global basemap: the user downloads any place
@@ -49,7 +49,6 @@ class OfflineRegions(private val context: Context) {
                                     SavedRegion(
                                         region.id,
                                         nameOf(region),
-                                        status?.completedResourceCount ?: 0L,
                                         status?.completedResourceSize ?: 0L,
                                     ),
                                 )
@@ -58,13 +57,13 @@ class OfflineRegions(private val context: Context) {
                             }
 
                             override fun onError(error: String?) {
-                                out.add(SavedRegion(region.id, nameOf(region), 0, 0))
+                                out.add(SavedRegion(region.id, nameOf(region), 0))
                                 remaining -= 1
                                 if (remaining == 0 && cont.isActive) cont.resume(out)
                             }
                         })
                     } catch (_: Throwable) {
-                        out.add(SavedRegion(region.id, nameOf(region), 0, 0))
+                        out.add(SavedRegion(region.id, nameOf(region), 0))
                         remaining -= 1
                         if (remaining == 0 && cont.isActive) cont.resume(out)
                     }
